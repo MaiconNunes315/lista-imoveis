@@ -1,718 +1,1420 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Imóveis Caixa RJ — Financiamento</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-:root{
-  --bg:#0d0f14;--surface:#151820;--surface2:#1c2030;--border:#252a3a;
-  --accent:#f0c050;--accent2:#4ade80;--text:#e8eaf0;--muted:#7a8099;
-  --red:#f87171;--radius:12px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imóveis Caixa RJ — Financiamento</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151820;
+      --surface2: #1c2030;
+      --border: #252a3a;
+      --accent: #f0c050;
+      --accent2: #4ade80;
+      --text: #e8eaf0;
+      --muted: #7a8099;
+      --red: #f87171;
+      --radius: 12px;
+    }
 
-/* ── HEADER ── */
-header{
-  background:linear-gradient(135deg,#0d0f14 0%,#131825 100%);
-  border-bottom:1px solid var(--border);padding:18px 24px;
-  display:flex;align-items:center;justify-content:space-between;
-  position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);
-}
-.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-.5px}
-.logo span{color:var(--accent)}
-.header-right{display:flex;align-items:center;gap:12px}
-.badge{background:var(--accent);color:#0d0f14;font-size:.68rem;font-weight:700;
-  padding:3px 10px;border-radius:20px;font-family:'Syne',sans-serif;letter-spacing:.5px}
-.btn-import-header{
-  display:flex;align-items:center;gap:6px;background:var(--surface2);
-  border:1px solid var(--border);color:var(--muted);padding:7px 14px;
-  border-radius:8px;cursor:pointer;font-size:.78rem;font-family:'DM Sans',sans-serif;
-  transition:all .2s;white-space:nowrap;
-}
-.btn-import-header:hover{border-color:var(--accent);color:var(--accent)}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
 
-/* ── UPLOAD SCREEN ── */
-#uploadScreen{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  min-height:calc(100vh - 65px);padding:40px 20px;
-}
-.upload-card{
-  background:var(--surface);border:1px solid var(--border);border-radius:20px;
-  padding:48px 40px;max-width:520px;width:100%;text-align:center;
-}
-.upload-icon{
-  width:72px;height:72px;background:rgba(240,192,80,.1);border:1px solid rgba(240,192,80,.2);
-  border-radius:16px;display:flex;align-items:center;justify-content:center;
-  margin:0 auto 24px;font-size:2rem;
-}
-.upload-card h1{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:8px}
-.upload-card p{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:28px}
-.drop-zone{
-  border:2px dashed var(--border);border-radius:12px;padding:32px 20px;
-  cursor:pointer;transition:all .25s;position:relative;margin-bottom:16px;
-}
-.drop-zone:hover,.drop-zone.dragover{
-  border-color:var(--accent);background:rgba(240,192,80,.04);
-}
-.drop-zone input[type=file]{
-  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
-}
-.drop-icon{font-size:2rem;margin-bottom:10px}
-.drop-text{font-size:.85rem;color:var(--muted)}
-.drop-text strong{color:var(--text);display:block;margin-bottom:4px}
-.upload-formats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.fmt-badge{
-  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
-  font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:4px;
-  font-family:'Syne',sans-serif;letter-spacing:.5px;
-}
-.upload-info{
-  background:rgba(240,192,80,.06);border:1px solid rgba(240,192,80,.15);
-  border-radius:8px;padding:12px 16px;margin-top:16px;text-align:left;
-}
-.upload-info p{font-size:.78rem;color:var(--muted);line-height:1.6}
-.upload-info strong{color:var(--accent)}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh
+    }
 
-/* ── PROGRESS ── */
-#progressWrap{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;
-  align-items:center;justify-content:center;
-}
-.progress-box{
-  background:var(--surface);border:1px solid var(--border);border-radius:16px;
-  padding:32px 40px;text-align:center;min-width:300px;
-}
-.progress-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:6px}
-.progress-sub{font-size:.82rem;color:var(--muted);margin-bottom:20px}
-.progress-bar-bg{background:var(--surface2);border-radius:20px;height:6px;overflow:hidden}
-.progress-bar-fill{background:var(--accent);height:100%;border-radius:20px;transition:width .3s;width:0%}
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0d0f14 0%, #131825 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
 
-/* ── FILTERS ── */
-#appScreen{display:none}
-.filters-wrap{
-  background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;
-}
-.filters-title{
-  font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;color:var(--muted);
-  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;
-}
-.filters-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
-.filter-group label{display:block;font-size:.68rem;color:var(--muted);margin-bottom:5px;
-  font-weight:500;text-transform:uppercase;letter-spacing:.8px}
-select,input[type=text]{
-  width:100%;background:var(--surface2);border:1px solid var(--border);
-  color:var(--text);padding:8px 10px;border-radius:8px;font-size:.83rem;
-  font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;
-}
-select:focus,input:focus{border-color:var(--accent)}
-.btn-reset{
-  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
-  padding:8px 16px;border-radius:8px;cursor:pointer;font-size:.8rem;
-  font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;
-}
-.btn-reset:hover{border-color:var(--accent);color:var(--accent)}
-.tipo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{
-  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
-  padding:5px 12px;border-radius:20px;cursor:pointer;font-size:.78rem;transition:all .2s;
-}
-.chip.active{background:rgba(240,192,80,.15);border-color:var(--accent);color:var(--accent)}
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -.5px
+    }
 
-/* ── RESULTS BAR ── */
-.results-bar{
-  padding:12px 24px;display:flex;align-items:center;justify-content:space-between;
-  gap:12px;border-bottom:1px solid var(--border);flex-wrap:wrap;
-}
-.results-count{font-size:.85rem;color:var(--muted)}
-.results-count strong{color:var(--accent);font-family:'Syne',sans-serif;font-size:1.1rem}
-.results-count span{margin-left:6px;font-size:.75rem;color:var(--muted)}
-.sort-row{display:flex;align-items:center;gap:8px}
-.sort-row label{font-size:.75rem;color:var(--muted);white-space:nowrap}
-.sort-row select{width:175px}
-.view-btns{display:flex;gap:4px}
-.view-btn{
-  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
-  width:32px;height:32px;border-radius:6px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:all .2s;
-}
-.view-btn.active,.view-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .logo span {
+      color: var(--accent)
+    }
 
-/* ── CARDS ── */
-.main{padding:20px 24px}
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
-.cards-grid.list-mode{grid-template-columns:1fr}
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
 
-.card{
-  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  overflow:hidden;transition:border-color .25s,transform .2s,box-shadow .25s;cursor:pointer;
-}
-.card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 40px rgba(240,192,80,.1)}
+    .badge {
+      background: var(--accent);
+      color: #0d0f14;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-family: 'Syne', sans-serif;
+      letter-spacing: .5px
+    }
 
-.card-top{
-  background:linear-gradient(135deg,var(--surface2) 0%,#1a2035 100%);
-  padding:14px 16px 11px;border-bottom:1px solid var(--border);
-  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
-}
-.card-tipo{
-  font-family:'Syne',sans-serif;font-size:.66rem;font-weight:700;letter-spacing:1px;
-  text-transform:uppercase;padding:3px 8px;border-radius:4px;
-  background:rgba(240,192,80,.12);color:var(--accent);border:1px solid rgba(240,192,80,.2);
-  white-space:nowrap;
-}
-.card-desconto{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:4px;white-space:nowrap}
-.card-desconto.alto{background:rgba(74,222,128,.12);color:var(--accent2);border:1px solid rgba(74,222,128,.2)}
-.card-desconto.medio{background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
-.card-desconto.baixo{background:rgba(248,113,113,.08);color:var(--muted);border:1px solid var(--border)}
+    .btn-import-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .78rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+      white-space: nowrap;
+    }
 
-.card-body{padding:13px 16px}
-.card-cidade{font-size:.7rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
-.card-bairro{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;margin-bottom:3px;line-height:1.2}
-.card-end{font-size:.76rem;color:var(--muted);margin-bottom:9px;line-height:1.4}
-.card-desc{font-size:.76rem;color:#9aa0b5;line-height:1.5;margin-bottom:11px}
-.card-prices{display:flex;align-items:flex-end;gap:12px;margin-bottom:11px}
-.card-preco{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;color:var(--accent)}
-.card-aval{font-size:.73rem;color:var(--muted);text-decoration:line-through}
-.card-footer{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:9px 16px;border-top:1px solid var(--border);background:rgba(255,255,255,.02);
-}
-.card-modal{font-size:.7rem;color:var(--muted)}
-.card-link{
-  background:var(--accent);color:#0d0f14;font-size:.73rem;font-weight:700;
-  font-family:'Syne',sans-serif;padding:5px 12px;border-radius:6px;
-  text-decoration:none;transition:opacity .2s;letter-spacing:.3px;
-}
-.card-link:hover{opacity:.85}
+    .btn-import-header:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
 
-/* LIST MODE */
-.cards-grid.list-mode .card{display:flex;flex-direction:row}
-.cards-grid.list-mode .card-top{width:150px;flex-shrink:0;flex-direction:column;border-bottom:none;border-right:1px solid var(--border);justify-content:space-between}
-.cards-grid.list-mode .card-body{flex:1}
-.cards-grid.list-mode .card-footer{width:150px;flex-shrink:0;flex-direction:column;gap:8px;border-top:none;border-left:1px solid var(--border);justify-content:center;align-items:stretch}
-.cards-grid.list-mode .card-link{text-align:center}
+    /* ── UPLOAD SCREEN ── */
+    #uploadScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 65px);
+      padding: 40px 20px;
+    }
 
-/* ── PAGINATION ── */
-.pagination{display:flex;align-items:center;justify-content:center;gap:8px;padding:28px 24px}
-.page-btn{
-  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
-  width:36px;height:36px;border-radius:8px;cursor:pointer;font-family:'Syne',sans-serif;
-  font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .2s;
-}
-.page-btn:hover,.page-btn.active{background:var(--accent);border-color:var(--accent);color:#0d0f14}
-.page-btn:disabled{opacity:.3;cursor:default;pointer-events:none}
-.page-info{color:var(--muted);font-size:.82rem;padding:0 4px}
+    .upload-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 40px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
 
-/* NO RESULTS */
-.no-results{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1}
-.no-results h3{font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--text);margin-bottom:6px;margin-top:14px}
+    .upload-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(240, 192, 80, .1);
+      border: 1px solid rgba(240, 192, 80, .2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 2rem;
+    }
 
-/* ── MODAL ── */
-.modal-overlay{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;
-  align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);
-}
-.modal-overlay.open{display:flex}
-.modal{
-  background:var(--surface);border:1px solid var(--border);border-radius:16px;
-  width:100%;max-width:580px;max-height:90vh;overflow-y:auto;animation:fadeUp .22s ease;
-}
-@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.modal-header h2{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700}
-.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.3rem;padding:4px;line-height:1}
-.modal-close:hover{color:var(--text)}
-.modal-body{padding:18px 22px}
-.modal-row{display:flex;gap:14px;margin-bottom:13px;flex-wrap:wrap}
-.modal-field{flex:1;min-width:130px}
-.modal-field label{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
-.modal-field p{font-size:.88rem;color:var(--text);font-weight:500}
-.modal-price-big{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:var(--accent);margin:7px 0 3px}
-.modal-aval{font-size:.83rem;color:var(--muted);text-decoration:line-through}
-.modal-desc{font-size:.83rem;color:#9aa0b5;line-height:1.6;margin:13px 0}
-.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px}
-.btn-primary{
-  flex:1;background:var(--accent);color:#0d0f14;font-family:'Syne',sans-serif;
-  font-weight:700;font-size:.88rem;padding:11px;border-radius:8px;
-  text-decoration:none;text-align:center;border:none;cursor:pointer;
-}
-.btn-secondary{
-  background:var(--surface2);border:1px solid var(--border);color:var(--text);
-  font-family:'DM Sans',sans-serif;font-size:.83rem;padding:11px 15px;border-radius:8px;cursor:pointer;
-}
+    .upload-card h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px
+    }
 
-/* ── TOAST ── */
-.toast{
-  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
-  background:var(--surface);border:1px solid var(--border);border-radius:10px;
-  padding:12px 20px;font-size:.82rem;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.5);
-  z-index:400;transition:transform .3s;white-space:nowrap;
-}
-.toast.show{transform:translateX(-50%) translateY(0)}
-.toast.success{border-color:var(--accent2);color:var(--accent2)}
-.toast.error{border-color:var(--red);color:var(--red)}
+    .upload-card p {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.6;
+      margin-bottom: 28px
+    }
 
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 32px 20px;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      margin-bottom: 16px;
+    }
 
-@media(max-width:640px){
-  .filters-grid{grid-template-columns:1fr 1fr}
-  .cards-grid{grid-template-columns:1fr}
-  .cards-grid.list-mode .card{flex-direction:column}
-  .cards-grid.list-mode .card-top{width:100%;flex-direction:row;border-right:none;border-bottom:1px solid var(--border)}
-  .cards-grid.list-mode .card-footer{width:100%;flex-direction:row;border-left:none;border-top:1px solid var(--border)}
-  .upload-card{padding:32px 20px}
-  header{padding:14px 16px}
-}
-</style>
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(240, 192, 80, .04);
+    }
+
+    .drop-zone input[type=file] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      font-size: 2rem;
+      margin-bottom: 10px
+    }
+
+    .drop-text {
+      font-size: .85rem;
+      color: var(--muted)
+    }
+
+    .drop-text strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px
+    }
+
+    .upload-formats {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px
+    }
+
+    .fmt-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: 'Syne', sans-serif;
+      letter-spacing: .5px;
+    }
+
+    .upload-info {
+      background: rgba(240, 192, 80, .06);
+      border: 1px solid rgba(240, 192, 80, .15);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .upload-info p {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.6
+    }
+
+    .upload-info strong {
+      color: var(--accent)
+    }
+
+    /* ── PROGRESS ── */
+    #progressWrap {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 40px;
+      text-align: center;
+      min-width: 300px;
+    }
+
+    .progress-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .progress-sub {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 20px
+    }
+
+    .progress-bar-bg {
+      background: var(--surface2);
+      border-radius: 20px;
+      height: 6px;
+      overflow: hidden
+    }
+
+    .progress-bar-fill {
+      background: var(--accent);
+      height: 100%;
+      border-radius: 20px;
+      transition: width .3s;
+      width: 0%
+    }
+
+    /* ── FILTERS ── */
+    #appScreen {
+      display: none
+    }
+
+    .filters-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+
+    .filters-title {
+      font-family: 'Syne', sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: .68rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .8px
+    }
+
+    select,
+    input[type=text] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: .83rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border .2s;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--accent)
+    }
+
+    .btn-reset {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .8rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .tipo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px
+    }
+
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: .78rem;
+      transition: all .2s;
+    }
+
+    .chip.active {
+      background: rgba(240, 192, 80, .15);
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* ── RESULTS BAR ── */
+    .results-bar {
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .results-count {
+      font-size: .85rem;
+      color: var(--muted)
+    }
+
+    .results-count strong {
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem
+    }
+
+    .results-count span {
+      margin-left: 6px;
+      font-size: .75rem;
+      color: var(--muted)
+    }
+
+    .sort-row {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .sort-row label {
+      font-size: .75rem;
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    .sort-row select {
+      width: 175px
+    }
+
+    .view-btns {
+      display: flex;
+      gap: 4px
+    }
+
+    .view-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    .view-btn.active,
+    .view-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* ── CARDS ── */
+    .main {
+      padding: 20px 24px
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px
+    }
+
+    .cards-grid.list-mode {
+      grid-template-columns: 1fr
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .25s, transform .2s, box-shadow .25s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(240, 192, 80, .1)
+    }
+
+    .card-top {
+      background: linear-gradient(135deg, var(--surface2) 0%, #1a2035 100%);
+      padding: 14px 16px 11px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-tipo {
+      font-family: 'Syne', sans-serif;
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(240, 192, 80, .12);
+      color: var(--accent);
+      border: 1px solid rgba(240, 192, 80, .2);
+      white-space: nowrap;
+    }
+
+    .card-desconto {
+      font-family: 'Syne', sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap
+    }
+
+    .card-desconto.alto {
+      background: rgba(74, 222, 128, .12);
+      color: var(--accent2);
+      border: 1px solid rgba(74, 222, 128, .2)
+    }
+
+    .card-desconto.medio {
+      background: rgba(251, 191, 36, .12);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, .2)
+    }
+
+    .card-desconto.baixo {
+      background: rgba(248, 113, 113, .08);
+      color: var(--muted);
+      border: 1px solid var(--border)
+    }
+
+    .card-body {
+      padding: 13px 16px
+    }
+
+    .card-cidade {
+      font-size: .7rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 2px
+    }
+
+    .card-bairro {
+      font-family: 'Syne', sans-serif;
+      font-size: .92rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      line-height: 1.2
+    }
+
+    .card-end {
+      font-size: .76rem;
+      color: var(--muted);
+      margin-bottom: 9px;
+      line-height: 1.4
+    }
+
+    .card-desc {
+      font-size: .76rem;
+      color: #9aa0b5;
+      line-height: 1.5;
+      margin-bottom: 11px
+    }
+
+    .card-prices {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 11px
+    }
+
+    .card-preco {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent)
+    }
+
+    .card-aval {
+      font-size: .73rem;
+      color: var(--muted);
+      text-decoration: line-through
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .card-modal {
+      font-size: .7rem;
+      color: var(--muted)
+    }
+
+    .card-link {
+      background: var(--accent);
+      color: #0d0f14;
+      font-size: .73rem;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      padding: 5px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: opacity .2s;
+      letter-spacing: .3px;
+    }
+
+    .card-link:hover {
+      opacity: .85
+    }
+
+    /* LIST MODE */
+    .cards-grid.list-mode .card {
+      display: flex;
+      flex-direction: row
+    }
+
+    .cards-grid.list-mode .card-top {
+      width: 150px;
+      flex-shrink: 0;
+      flex-direction: column;
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+      justify-content: space-between
+    }
+
+    .cards-grid.list-mode .card-body {
+      flex: 1
+    }
+
+    .cards-grid.list-mode .card-footer {
+      width: 150px;
+      flex-shrink: 0;
+      flex-direction: column;
+      gap: 8px;
+      border-top: none;
+      border-left: 1px solid var(--border);
+      justify-content: center;
+      align-items: stretch
+    }
+
+    .cards-grid.list-mode .card-link {
+      text-align: center
+    }
+
+    /* ── PAGINATION ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 28px 24px
+    }
+
+    .page-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    .page-btn:hover,
+    .page-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d0f14
+    }
+
+    .page-btn:disabled {
+      opacity: .3;
+      cursor: default;
+      pointer-events: none
+    }
+
+    .page-info {
+      color: var(--muted);
+      font-size: .82rem;
+      padding: 0 4px
+    }
+
+    /* NO RESULTS */
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      grid-column: 1/-1
+    }
+
+    .no-results h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      margin-top: 14px
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .78);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: fadeUp .22s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .modal-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.3rem;
+      padding: 4px;
+      line-height: 1
+    }
+
+    .modal-close:hover {
+      color: var(--text)
+    }
+
+    .modal-body {
+      padding: 18px 22px
+    }
+
+    .modal-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 13px;
+      flex-wrap: wrap
+    }
+
+    .modal-field {
+      flex: 1;
+      min-width: 130px
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: .68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 4px
+    }
+
+    .modal-field p {
+      font-size: .88rem;
+      color: var(--text);
+      font-weight: 500
+    }
+
+    .modal-price-big {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 7px 0 3px
+    }
+
+    .modal-aval {
+      font-size: .83rem;
+      color: var(--muted);
+      text-decoration: line-through
+    }
+
+    .modal-desc {
+      font-size: .83rem;
+      color: #9aa0b5;
+      line-height: 1.6;
+      margin: 13px 0
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #0d0f14;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .88rem;
+      padding: 11px;
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .83rem;
+      padding: 11px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: .82rem;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+      z-index: 400;
+      transition: transform .3s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0)
+    }
+
+    .toast.success {
+      border-color: var(--accent2);
+      color: var(--accent2)
+    }
+
+    .toast.error {
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px
+    }
+
+    @media(max-width:640px) {
+      .filters-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr
+      }
+
+      .cards-grid.list-mode .card {
+        flex-direction: column
+      }
+
+      .cards-grid.list-mode .card-top {
+        width: 100%;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border)
+      }
+
+      .cards-grid.list-mode .card-footer {
+        width: 100%;
+        flex-direction: row;
+        border-left: none;
+        border-top: 1px solid var(--border)
+      }
+
+      .upload-card {
+        padding: 32px 20px
+      }
+
+      header {
+        padding: 14px 16px
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- HEADER -->
-<header>
-  <div class="logo">Imóveis <span>Caixa</span> RJ</div>
-  <div class="header-right">
-    <div class="badge" id="headerBadge" style="display:none">⚡ FINANCIAMENTO</div>
-    <button class="btn-import-header" id="btnNovoArquivo" style="display:none" onclick="resetApp()">
-      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-      Novo arquivo
-    </button>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Imóveis <span>Caixa</span> RJ</div>
+    <div class="header-right">
+      <div class="badge" id="headerBadge" style="display:none">⚡ FINANCIAMENTO</div>
+      <button class="btn-import-header" id="btnNovoArquivo" style="display:none" onclick="resetApp()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+        </svg>
+        Novo arquivo
+      </button>
+    </div>
+  </header>
+
+  <!-- UPLOAD SCREEN -->
+  <div id="uploadScreen">
+    <div class="upload-card">
+      <div class="upload-icon">🏠</div>
+      <h1>Imóveis Caixa <span style="color:var(--accent)">RJ</span></h1>
+      <p>Importe a planilha da Caixa Econômica Federal e visualize os imóveis com financiamento disponível em cards
+        interativos.</p>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFile(this.files[0])">
+        <div class="drop-icon">📂</div>
+        <div class="drop-text">
+          <strong>Clique ou arraste o arquivo aqui</strong>
+          Suporta Excel e CSV da Caixa
+        </div>
+      </div>
+
+      <div class="upload-formats">
+        <span class="fmt-badge">.XLSX</span>
+        <span class="fmt-badge">.XLS</span>
+        <span class="fmt-badge">.CSV</span>
+      </div>
+
+      <div class="upload-info">
+        <p>
+          📋 A planilha deve ter a estrutura padrão da Caixa.<br>
+          🔍 Serão exibidos apenas imóveis com <strong>Financiamento = Sim</strong> (coluna I).<br>
+          🔒 O arquivo é processado <strong>localmente</strong> — nenhum dado é enviado.
+        </p>
+      </div>
+    </div>
   </div>
-</header>
 
-<!-- UPLOAD SCREEN -->
-<div id="uploadScreen">
-  <div class="upload-card">
-    <div class="upload-icon">🏠</div>
-    <h1>Imóveis Caixa <span style="color:var(--accent)">RJ</span></h1>
-    <p>Importe a planilha da Caixa Econômica Federal e visualize os imóveis com financiamento disponível em cards interativos.</p>
+  <!-- PROGRESS -->
+  <div id="progressWrap" style="display:none">
+    <div class="progress-box">
+      <div class="progress-title">Processando planilha...</div>
+      <div class="progress-sub" id="progressSub">Lendo arquivo</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
 
-    <div class="drop-zone" id="dropZone">
-      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFile(this.files[0])">
-      <div class="drop-icon">📂</div>
-      <div class="drop-text">
-        <strong>Clique ou arraste o arquivo aqui</strong>
-        Suporta Excel e CSV da Caixa
+  <!-- APP SCREEN -->
+  <div id="appScreen">
+
+    <!-- FILTERS -->
+    <div class="filters-wrap">
+      <div class="filters-title">Filtros</div>
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label>Busca livre</label>
+          <input type="text" id="search" placeholder="Bairro, endereço, descrição...">
+        </div>
+        <div class="filter-group">
+          <label>Cidade</label>
+          <select id="filtCidade">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Tipo de imóvel</label>
+          <select id="filtTipo">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Modalidade</label>
+          <select id="filtModal">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Preço até (R$)</label>
+          <select id="filtPreco">
+            <option value="">Qualquer valor</option>
+            <option value="150000">Até R$ 150.000</option>
+            <option value="250000">Até R$ 250.000</option>
+            <option value="400000">Até R$ 400.000</option>
+            <option value="600000">Até R$ 600.000</option>
+            <option value="1000000">Até R$ 1.000.000</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Desconto mínimo</label>
+          <select id="filtDesconto">
+            <option value="">Qualquer</option>
+            <option value="20">≥ 20%</option>
+            <option value="30">≥ 30%</option>
+            <option value="40">≥ 40%</option>
+            <option value="50">≥ 50%</option>
+          </select>
+        </div>
+      </div>
+      <div
+        style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
+        <div>
+          <div class="filters-title" style="margin-bottom:7px">Tipo de imóvel</div>
+          <div class="tipo-chips" id="tipoChips"></div>
+        </div>
+        <button class="btn-reset" onclick="resetFilters()">✕ Limpar filtros</button>
       </div>
     </div>
 
-    <div class="upload-formats">
-      <span class="fmt-badge">.XLSX</span>
-      <span class="fmt-badge">.XLS</span>
-      <span class="fmt-badge">.CSV</span>
-    </div>
-
-    <div class="upload-info">
-      <p>
-        📋 A planilha deve ter a estrutura padrão da Caixa.<br>
-        🔍 Serão exibidos apenas imóveis com <strong>Financiamento = Sim</strong> (coluna I).<br>
-        🔒 O arquivo é processado <strong>localmente</strong> — nenhum dado é enviado.
-      </p>
-    </div>
-  </div>
-</div>
-
-<!-- PROGRESS -->
-<div id="progressWrap" style="display:none">
-  <div class="progress-box">
-    <div class="progress-title">Processando planilha...</div>
-    <div class="progress-sub" id="progressSub">Lendo arquivo</div>
-    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
-  </div>
-</div>
-
-<!-- APP SCREEN -->
-<div id="appScreen">
-
-  <!-- FILTERS -->
-  <div class="filters-wrap">
-    <div class="filters-title">Filtros</div>
-    <div class="filters-grid">
-      <div class="filter-group">
-        <label>Busca livre</label>
-        <input type="text" id="search" placeholder="Bairro, endereço, descrição...">
+    <!-- RESULTS BAR -->
+    <div class="results-bar">
+      <div class="results-count">
+        <strong id="countNum">0</strong>
+        <span id="countLabel">imóveis encontrados</span>
       </div>
-      <div class="filter-group">
-        <label>Cidade</label>
-        <select id="filtCidade"><option value="">Todas</option></select>
-      </div>
-      <div class="filter-group">
-        <label>Tipo de imóvel</label>
-        <select id="filtTipo"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-group">
-        <label>Modalidade</label>
-        <select id="filtModal"><option value="">Todas</option></select>
-      </div>
-      <div class="filter-group">
-        <label>Preço até (R$)</label>
-        <select id="filtPreco">
-          <option value="">Qualquer valor</option>
-          <option value="150000">Até R$ 150.000</option>
-          <option value="250000">Até R$ 250.000</option>
-          <option value="400000">Até R$ 400.000</option>
-          <option value="600000">Até R$ 600.000</option>
-          <option value="1000000">Até R$ 1.000.000</option>
+      <div class="sort-row">
+        <label>Ordenar:</label>
+        <select id="sortBy">
+          <option value="preco_asc">Menor preço</option>
+          <option value="preco_desc">Maior preço</option>
+          <option value="desc_desc">Maior desconto</option>
+          <option value="cidade">Cidade A–Z</option>
         </select>
-      </div>
-      <div class="filter-group">
-        <label>Desconto mínimo</label>
-        <select id="filtDesconto">
-          <option value="">Qualquer</option>
-          <option value="20">≥ 20%</option>
-          <option value="30">≥ 30%</option>
-          <option value="40">≥ 40%</option>
-          <option value="50">≥ 50%</option>
-        </select>
+        <div class="view-btns">
+          <button class="view-btn active" id="btnGrid" onclick="setView('grid')" title="Grade">
+            <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+              <path
+                d="M1 2.5A1.5 1.5 0 012.5 1h3A1.5 1.5 0 017 2.5v3A1.5 1.5 0 015.5 7h-3A1.5 1.5 0 011 5.5v-3zm8 0A1.5 1.5 0 0110.5 1h3A1.5 1.5 0 0115 2.5v3A1.5 1.5 0 0113.5 7h-3A1.5 1.5 0 019 5.5v-3zm-8 8A1.5 1.5 0 012.5 9h3A1.5 1.5 0 017 10.5v3A1.5 1.5 0 015.5 15h-3A1.5 1.5 0 011 13.5v-3zm8 0A1.5 1.5 0 0110.5 9h3a1.5 1.5 0 011.5 1.5v3a1.5 1.5 0 01-1.5 1.5h-3A1.5 1.5 0 019 13.5v-3z" />
+            </svg>
+          </button>
+          <button class="view-btn" id="btnList" onclick="setView('list')" title="Lista">
+            <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+              <path
+                d="M2.5 12a.5.5 0 010-1h11a.5.5 0 010 1h-11zm0-4a.5.5 0 010-1h11a.5.5 0 010 1h-11zm0-4a.5.5 0 010-1h11a.5.5 0 010 1h-11z" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
-    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
-      <div>
-        <div class="filters-title" style="margin-bottom:7px">Tipo de imóvel</div>
-        <div class="tipo-chips" id="tipoChips"></div>
-      </div>
-      <button class="btn-reset" onclick="resetFilters()">✕ Limpar filtros</button>
+
+    <!-- CARDS -->
+    <div class="main">
+      <div class="cards-grid" id="cardsGrid"></div>
+      <div class="pagination" id="paginacao"></div>
     </div>
   </div>
 
-  <!-- RESULTS BAR -->
-  <div class="results-bar">
-    <div class="results-count">
-      <strong id="countNum">0</strong>
-      <span id="countLabel">imóveis encontrados</span>
-    </div>
-    <div class="sort-row">
-      <label>Ordenar:</label>
-      <select id="sortBy">
-        <option value="preco_asc">Menor preço</option>
-        <option value="preco_desc">Maior preço</option>
-        <option value="desc_desc">Maior desconto</option>
-        <option value="cidade">Cidade A–Z</option>
-      </select>
-      <div class="view-btns">
-        <button class="view-btn active" id="btnGrid" onclick="setView('grid')" title="Grade">
-          <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 012.5 1h3A1.5 1.5 0 017 2.5v3A1.5 1.5 0 015.5 7h-3A1.5 1.5 0 011 5.5v-3zm8 0A1.5 1.5 0 0110.5 1h3A1.5 1.5 0 0115 2.5v3A1.5 1.5 0 0113.5 7h-3A1.5 1.5 0 019 5.5v-3zm-8 8A1.5 1.5 0 012.5 9h3A1.5 1.5 0 017 10.5v3A1.5 1.5 0 015.5 15h-3A1.5 1.5 0 011 13.5v-3zm8 0A1.5 1.5 0 0110.5 9h3a1.5 1.5 0 011.5 1.5v3a1.5 1.5 0 01-1.5 1.5h-3A1.5 1.5 0 019 13.5v-3z"/></svg>
-        </button>
-        <button class="view-btn" id="btnList" onclick="setView('list')" title="Lista">
-          <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 12a.5.5 0 010-1h11a.5.5 0 010 1h-11zm0-4a.5.5 0 010-1h11a.5.5 0 010 1h-11zm0-4a.5.5 0 010-1h11a.5.5 0 010 1h-11z"/></svg>
-        </button>
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalClick(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="mTipo">—</h2>
+        <button class="modal-close" onclick="fecharModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="mDesconto"></div>
+        <div class="modal-price-big" id="mPreco">—</div>
+        <div class="modal-aval" id="mAval"></div>
+        <div class="modal-desc" id="mDesc">—</div>
+        <div class="modal-row">
+          <div class="modal-field"><label>Cidade</label>
+            <p id="mCidade">—</p>
+          </div>
+          <div class="modal-field"><label>Bairro</label>
+            <p id="mBairro">—</p>
+          </div>
+        </div>
+        <div class="modal-field" style="margin-bottom:13px"><label>Endereço</label>
+          <p id="mEnd">—</p>
+        </div>
+        <div class="modal-row">
+          <div class="modal-field"><label>Modalidade</label>
+            <p id="mModal">—</p>
+          </div>
+          <div class="modal-field"><label>Nº do imóvel</label>
+            <p id="mNum">—</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="#" id="mLink" target="_blank" rel="noopener" class="btn-primary">Ver na Caixa ↗</a>
+        <button class="btn-secondary" onclick="fecharModal()">Fechar</button>
       </div>
     </div>
   </div>
 
-  <!-- CARDS -->
-  <div class="main">
-    <div class="cards-grid" id="cardsGrid"></div>
-    <div class="pagination" id="paginacao"></div>
-  </div>
-</div>
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
 
-<!-- MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModalClick(event)">
-  <div class="modal">
-    <div class="modal-header">
-      <h2 id="mTipo">—</h2>
-      <button class="modal-close" onclick="fecharModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="mDesconto"></div>
-      <div class="modal-price-big" id="mPreco">—</div>
-      <div class="modal-aval" id="mAval"></div>
-      <div class="modal-desc" id="mDesc">—</div>
-      <div class="modal-row">
-        <div class="modal-field"><label>Cidade</label><p id="mCidade">—</p></div>
-        <div class="modal-field"><label>Bairro</label><p id="mBairro">—</p></div>
-      </div>
-      <div class="modal-field" style="margin-bottom:13px"><label>Endereço</label><p id="mEnd">—</p></div>
-      <div class="modal-row">
-        <div class="modal-field"><label>Modalidade</label><p id="mModal">—</p></div>
-        <div class="modal-field"><label>Nº do imóvel</label><p id="mNum">—</p></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <a href="#" id="mLink" target="_blank" rel="noopener" class="btn-primary">Ver na Caixa ↗</a>
-      <button class="btn-secondary" onclick="fecharModal()">Fechar</button>
-    </div>
-  </div>
-</div>
+  <script>
+    // ── STATE ──────────────────────────────────────────────
+    let DADOS = [];
+    let dadosFiltrados = [];
+    let paginaAtual = 1;
+    let viewMode = 'grid';
+    let tipoAtivo = '';
+    const PER_PAGE = 24;
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
+    // ── DRAG & DROP ────────────────────────────────────────
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
 
-<script>
-// ── STATE ──────────────────────────────────────────────
-let DADOS = [];
-let dadosFiltrados = [];
-let paginaAtual = 1;
-let viewMode = 'grid';
-let tipoAtivo = '';
-const PER_PAGE = 24;
-
-// ── DRAG & DROP ────────────────────────────────────────
-const dropZone = document.getElementById('dropZone');
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('dragover');
-  const file = e.dataTransfer.files[0];
-  if (file) handleFile(file);
-});
-
-// ── FILE HANDLER ───────────────────────────────────────
-function handleFile(file) {
-  if (!file) return;
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!['xlsx','xls','csv'].includes(ext)) {
-    showToast('Formato inválido. Use .xlsx, .xls ou .csv', 'error');
-    return;
-  }
-
-  showProgress('Lendo arquivo...', 10);
-
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      showProgress('Processando planilha...', 40);
-      const data = new Uint8Array(e.target.result);
-      const wb = XLSX.read(data, { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-
-      showProgress('Filtrando imóveis...', 65);
-
-      // Converte para array de arrays
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-
-      // Detecta linha de cabeçalho (busca a linha que contém "Financiamento")
-      let headerIdx = -1;
-      for (let i = 0; i < Math.min(rows.length, 10); i++) {
-        const row = rows[i].map(c => String(c).trim().toLowerCase());
-        if (row.includes('financiamento') || row.includes('n° do imóvel') || row.includes('n? do im?vel')) {
-          headerIdx = i;
-          break;
-        }
-      }
-      if (headerIdx === -1) {
-        // Fallback: assume linha 1 (índice 1) como cabeçalho
-        headerIdx = 1;
-      }
-
-      const headers = rows[headerIdx].map(h => String(h).trim());
-
-      // Mapeia nomes de colunas de forma tolerante
-      function findCol(aliases) {
-        for (const alias of aliases) {
-          const idx = headers.findIndex(h => h.toLowerCase().includes(alias.toLowerCase()));
-          if (idx !== -1) return idx;
-        }
-        return -1;
-      }
-
-      const colMap = {
-        numero:      findCol(['n°', 'n?', 'numero', 'número']),
-        cidade:      findCol(['cidade']),
-        bairro:      findCol(['bairro']),
-        endereco:    findCol(['endere']),
-        preco:       findCol(['pre']),          // Preço
-        avaliacao:   findCol(['avalia']),       // Valor de avaliação
-        desconto:    findCol(['desconto']),
-        descricao:   findCol(['descri']),       // Descrição
-        modalidade:  findCol(['modalidade']),
-        financiamento: findCol(['financiamento']),
-        link:        findCol(['link']),
-      };
-
-      showProgress('Montando cards...', 82);
-
-      const parsed = [];
-      for (let i = headerIdx + 1; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row || row.every(c => c === '')) continue;
-
-        const fin = String(row[colMap.financiamento] ?? '').trim().toLowerCase();
-        if (fin !== 'sim') continue;
-
-        const precoRaw = String(row[colMap.preco] ?? '').trim();
-        const avalRaw  = String(row[colMap.avaliacao] ?? '').trim();
-        const descRaw  = String(row[colMap.desconto] ?? '').trim();
-
-        const precoNum = parseFloat(precoRaw.replace(/\./g,'').replace(',','.')) || 0;
-        const descNum  = parseFloat(descRaw.replace(',','.')) || 0;
-
-        const descricao = String(row[colMap.descricao] ?? '').trim();
-        const tipo = detectTipo(descricao);
-
-        parsed.push({
-          numero:     String(row[colMap.numero]    ?? '').trim(),
-          cidade:     String(row[colMap.cidade]    ?? '').trim(),
-          bairro:     String(row[colMap.bairro]    ?? '').trim(),
-          endereco:   String(row[colMap.endereco]  ?? '').trim(),
-          preco:      precoRaw,
-          preco_num:  precoNum,
-          avaliacao:  avalRaw,
-          desconto:   descRaw,
-          desconto_num: descNum,
-          descricao,
-          tipo,
-          modalidade: String(row[colMap.modalidade] ?? '').trim(),
-          link:       String(row[colMap.link]       ?? '').trim(),
-        });
-      }
-
-      if (parsed.length === 0) {
-        hideProgress();
-        showToast('Nenhum imóvel com Financiamento = Sim encontrado.', 'error');
+    // ── FILE HANDLER ───────────────────────────────────────
+    function handleFile(file) {
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['xlsx', 'xls', 'csv'].includes(ext)) {
+        showToast('Formato inválido. Use .xlsx, .xls ou .csv', 'error');
         return;
       }
 
-      DADOS = parsed;
-      showProgress('Pronto!', 100);
+      showProgress('Lendo arquivo...', 10);
 
-      setTimeout(() => {
-        hideProgress();
-        iniciarApp();
-        showToast(`✅ ${DADOS.length} imóveis carregados com sucesso!`, 'success');
-      }, 400);
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          showProgress('Processando planilha...', 40);
+          const data = new Uint8Array(e.target.result);
+          // raw: no CSV, mantém os valores como texto; senão "300.000,00" seria lido no padrão americano (300)
+          const wb = XLSX.read(data, { type: 'array', raw: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
 
-    } catch (err) {
-      hideProgress();
-      console.error(err);
-      showToast('Erro ao ler o arquivo. Verifique o formato.', 'error');
+          showProgress('Filtrando imóveis...', 65);
+
+          // Converte para array de arrays
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          // Detecta linha de cabeçalho (busca a linha que contém "Financiamento")
+          let headerIdx = -1;
+          for (let i = 0; i < Math.min(rows.length, 10); i++) {
+            const row = rows[i].map(c => String(c).trim().toLowerCase());
+            if (row.includes('financiamento') || row.includes('n° do imóvel') || row.includes('n? do im?vel')) {
+              headerIdx = i;
+              break;
+            }
+          }
+          if (headerIdx === -1) {
+            // Fallback: assume linha 1 (índice 1) como cabeçalho
+            headerIdx = 1;
+          }
+
+          const headers = rows[headerIdx].map(h => String(h).trim());
+
+          // Mapeia nomes de colunas de forma tolerante
+          function findCol(aliases) {
+            for (const alias of aliases) {
+              const idx = headers.findIndex(h => h.toLowerCase().includes(alias.toLowerCase()));
+              if (idx !== -1) return idx;
+            }
+            return -1;
+          }
+
+          const colMap = {
+            numero: findCol(['n°', 'n?', 'numero', 'número']),
+            cidade: findCol(['cidade']),
+            bairro: findCol(['bairro']),
+            endereco: findCol(['endere']),
+            preco: findCol(['pre']),          // Preço
+            avaliacao: findCol(['avalia']),       // Valor de avaliação
+            desconto: findCol(['desconto']),
+            descricao: findCol(['descri']),       // Descrição
+            modalidade: findCol(['modalidade']),
+            financiamento: findCol(['financiamento']),
+            link: findCol(['link']),
+          };
+
+          showProgress('Montando cards...', 82);
+
+          const parsed = [];
+          for (let i = headerIdx + 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.every(c => c === '')) continue;
+
+            const fin = String(row[colMap.financiamento] ?? '').trim().toLowerCase();
+            if (fin !== 'sim') continue;
+
+            const precoNum = parseNumero(row[colMap.preco]);
+            const avalNum = parseNumero(row[colMap.avaliacao]);
+            const descNum = parseNumero(row[colMap.desconto]);
+
+            const descricao = String(row[colMap.descricao] ?? '').trim();
+            const tipo = detectTipo(descricao);
+
+            parsed.push({
+              numero: String(row[colMap.numero] ?? '').trim(),
+              cidade: String(row[colMap.cidade] ?? '').trim(),
+              bairro: String(row[colMap.bairro] ?? '').trim(),
+              endereco: String(row[colMap.endereco] ?? '').trim(),
+              preco_num: precoNum,
+              avaliacao_num: avalNum,
+              desconto_num: descNum,
+              descricao,
+              tipo,
+              modalidade: String(row[colMap.modalidade] ?? '').trim(),
+              link: String(row[colMap.link] ?? '').trim(),
+            });
+          }
+
+          if (parsed.length === 0) {
+            hideProgress();
+            showToast('Nenhum imóvel com Financiamento = Sim encontrado.', 'error');
+            return;
+          }
+
+          DADOS = parsed;
+          showProgress('Pronto!', 100);
+
+          setTimeout(() => {
+            hideProgress();
+            iniciarApp();
+            showToast(`✅ ${DADOS.length} imóveis carregados com sucesso!`, 'success');
+          }, 400);
+
+        } catch (err) {
+          hideProgress();
+          console.error(err);
+          showToast('Erro ao ler o arquivo. Verifique o formato.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
-  };
-  reader.readAsArrayBuffer(file);
-}
 
-function detectTipo(desc) {
-  const d = desc.toLowerCase();
-  if (d.startsWith('apartamento'))  return 'Apartamento';
-  if (d.startsWith('casa'))         return 'Casa';
-  if (d.startsWith('terreno'))      return 'Terreno';
-  if (d.startsWith('sala'))         return 'Sala';
-  if (d.startsWith('loja'))         return 'Loja';
-  if (d.startsWith('galpão') || d.startsWith('galpao')) return 'Galpão';
-  if (d.startsWith('sobrado'))      return 'Sobrado';
-  if (d.startsWith('prédio') || d.startsWith('predio')) return 'Prédio';
-  if (d.startsWith('comercial'))    return 'Comercial';
-  return 'Outro';
-}
+    // Aceita número do Excel (150000.5) ou texto ("R$ 150.000,50", "150.000", "40.00")
+    function parseNumero(v) {
+      if (typeof v === 'number') return v;
+      let s = String(v ?? '').replace(/[^\d.,-]/g, '');
+      if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+      else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+      return parseFloat(s) || 0;
+    }
 
-// ── INICIAR APP ────────────────────────────────────────
-function iniciarApp() {
-  document.getElementById('uploadScreen').style.display = 'none';
-  document.getElementById('appScreen').style.display = 'block';
-  document.getElementById('headerBadge').style.display = 'flex';
-  document.getElementById('btnNovoArquivo').style.display = 'flex';
+    function detectTipo(desc) {
+      const d = desc.toLowerCase();
+      if (d.startsWith('apartamento')) return 'Apartamento';
+      if (d.startsWith('casa')) return 'Casa';
+      if (d.startsWith('terreno')) return 'Terreno';
+      if (d.startsWith('sala')) return 'Sala';
+      if (d.startsWith('loja')) return 'Loja';
+      if (d.startsWith('galpão') || d.startsWith('galpao')) return 'Galpão';
+      if (d.startsWith('sobrado')) return 'Sobrado';
+      if (d.startsWith('prédio') || d.startsWith('predio')) return 'Prédio';
+      if (d.startsWith('comercial')) return 'Comercial';
+      return 'Outro';
+    }
 
-  // Popula selects
-  const cidades   = [...new Set(DADOS.map(d => d.cidade))].sort();
-  const tipos     = [...new Set(DADOS.map(d => d.tipo))].sort();
-  const modais    = [...new Set(DADOS.map(d => d.modalidade))].sort();
+    // ── INICIAR APP ────────────────────────────────────────
+    function iniciarApp() {
+      document.getElementById('uploadScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'block';
+      document.getElementById('headerBadge').style.display = 'flex';
+      document.getElementById('btnNovoArquivo').style.display = 'flex';
 
-  buildSelect('filtCidade', cidades);
-  buildSelect('filtTipo', tipos);
-  buildSelect('filtModal', modais);
+      // Popula selects
+      const cidades = [...new Set(DADOS.map(d => d.cidade))].sort();
+      const tipos = [...new Set(DADOS.map(d => d.tipo))].sort();
+      const modais = [...new Set(DADOS.map(d => d.modalidade))].sort();
 
-  // Chips de tipo
-  const chips = document.getElementById('tipoChips');
-  chips.innerHTML = '';
-  tipos.forEach(t => {
-    const c = document.createElement('div');
-    c.className = 'chip';
-    c.textContent = t;
-    c.onclick = () => {
-      tipoAtivo = (tipoAtivo === t) ? '' : t;
-      document.querySelectorAll('.chip').forEach(ch => ch.classList.remove('active'));
-      if (tipoAtivo) { c.classList.add('active'); document.getElementById('filtTipo').value = tipoAtivo; }
-      else document.getElementById('filtTipo').value = '';
+      buildSelect('filtCidade', cidades);
+      buildSelect('filtTipo', tipos);
+      buildSelect('filtModal', modais);
+
+      // Chips de tipo
+      const chips = document.getElementById('tipoChips');
+      chips.innerHTML = '';
+      tipos.forEach(t => {
+        const c = document.createElement('div');
+        c.className = 'chip';
+        c.textContent = t;
+        c.onclick = () => {
+          tipoAtivo = (tipoAtivo === t) ? '' : t;
+          document.querySelectorAll('.chip').forEach(ch => ch.classList.remove('active'));
+          if (tipoAtivo) { c.classList.add('active'); document.getElementById('filtTipo').value = tipoAtivo; }
+          else document.getElementById('filtTipo').value = '';
+          aplicarFiltros();
+        };
+        chips.appendChild(c);
+      });
+
+      // Eventos
+      ['search', 'filtCidade', 'filtTipo', 'filtModal', 'filtPreco', 'filtDesconto', 'sortBy'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', aplicarFiltros);
+        el.addEventListener('change', aplicarFiltros);
+      });
+
       aplicarFiltros();
-    };
-    chips.appendChild(c);
-  });
-
-  // Eventos
-  ['search','filtCidade','filtTipo','filtModal','filtPreco','filtDesconto','sortBy'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', aplicarFiltros);
-    el.addEventListener('change', aplicarFiltros);
-  });
-
-  aplicarFiltros();
-}
-
-function buildSelect(id, values) {
-  const sel = document.getElementById(id);
-  // Remove tudo exceto a primeira option ("Todos/Todas")
-  while (sel.options.length > 1) sel.remove(1);
-  values.forEach(v => {
-    const o = document.createElement('option');
-    o.value = v; o.textContent = v;
-    sel.appendChild(o);
-  });
-}
-
-// ── FILTROS ────────────────────────────────────────────
-function aplicarFiltros() {
-  const q       = (document.getElementById('search').value || '').toLowerCase();
-  const cidade  = document.getElementById('filtCidade').value;
-  const tipo    = document.getElementById('filtTipo').value;
-  const modal   = document.getElementById('filtModal').value;
-  const precoMax= parseFloat(document.getElementById('filtPreco').value) || Infinity;
-  const desMin  = parseFloat(document.getElementById('filtDesconto').value) || 0;
-  const sort    = document.getElementById('sortBy').value;
-
-  dadosFiltrados = DADOS.filter(d => {
-    if (cidade && d.cidade !== cidade) return false;
-    if (tipo   && d.tipo   !== tipo)   return false;
-    if (modal  && d.modalidade !== modal) return false;
-    if (d.preco_num > precoMax) return false;
-    if (d.desconto_num < desMin) return false;
-    if (q) {
-      const hay = (d.bairro + d.endereco + d.descricao + d.cidade).toLowerCase();
-      if (!hay.includes(q)) return false;
     }
-    return true;
-  });
 
-  if (sort === 'preco_asc')  dadosFiltrados.sort((a,b) => a.preco_num - b.preco_num);
-  if (sort === 'preco_desc') dadosFiltrados.sort((a,b) => b.preco_num - a.preco_num);
-  if (sort === 'desc_desc')  dadosFiltrados.sort((a,b) => b.desconto_num - a.desconto_num);
-  if (sort === 'cidade')     dadosFiltrados.sort((a,b) => a.cidade.localeCompare(b.cidade));
+    function buildSelect(id, values) {
+      const sel = document.getElementById(id);
+      // Remove tudo exceto a primeira option ("Todos/Todas")
+      while (sel.options.length > 1) sel.remove(1);
+      values.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v;
+        sel.appendChild(o);
+      });
+    }
 
-  paginaAtual = 1;
-  renderPage();
-}
+    // ── FILTROS ────────────────────────────────────────────
+    function aplicarFiltros() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const cidade = document.getElementById('filtCidade').value;
+      const tipo = document.getElementById('filtTipo').value;
+      const modal = document.getElementById('filtModal').value;
+      const precoMax = parseFloat(document.getElementById('filtPreco').value) || Infinity;
+      const desMin = parseFloat(document.getElementById('filtDesconto').value) || 0;
+      const sort = document.getElementById('sortBy').value;
 
-function resetFilters() {
-  document.getElementById('search').value = '';
-  ['filtCidade','filtTipo','filtModal','filtPreco','filtDesconto'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
-  tipoAtivo = '';
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  aplicarFiltros();
-}
+      dadosFiltrados = DADOS.filter(d => {
+        if (cidade && d.cidade !== cidade) return false;
+        if (tipo && d.tipo !== tipo) return false;
+        if (modal && d.modalidade !== modal) return false;
+        if (d.preco_num > precoMax) return false;
+        if (d.desconto_num < desMin) return false;
+        if (q) {
+          const hay = (d.bairro + d.endereco + d.descricao + d.cidade).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
 
-// ── RENDER ─────────────────────────────────────────────
-function fmt(v) {
-  return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
+      if (sort === 'preco_asc') dadosFiltrados.sort((a, b) => a.preco_num - b.preco_num);
+      if (sort === 'preco_desc') dadosFiltrados.sort((a, b) => b.preco_num - a.preco_num);
+      if (sort === 'desc_desc') dadosFiltrados.sort((a, b) => b.desconto_num - a.desconto_num);
+      if (sort === 'cidade') dadosFiltrados.sort((a, b) => a.cidade.localeCompare(b.cidade));
 
-function descontoClass(d) {
-  if (d >= 40) return 'alto';
-  if (d >= 25) return 'medio';
-  return 'baixo';
-}
+      paginaAtual = 1;
+      renderPage();
+    }
 
-function renderCard(d) {
-  const dc = descontoClass(d.desconto_num);
-  const dcLabel = d.desconto_num > 0 ? `-${d.desconto_num.toFixed(1)}%` : 'S/D';
-  const safeD = JSON.stringify(d).replace(/'/g, "\\'");
-  return `<div class="card" onclick='abrirModal(${JSON.stringify(d).replace(/'/g,"&#39;")})'>
+    function resetFilters() {
+      document.getElementById('search').value = '';
+      ['filtCidade', 'filtTipo', 'filtModal', 'filtPreco', 'filtDesconto'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      tipoAtivo = '';
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      aplicarFiltros();
+    }
+
+    // ── RENDER ─────────────────────────────────────────────
+    function fmt(v) {
+      return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function descontoClass(d) {
+      if (d >= 40) return 'alto';
+      if (d >= 25) return 'medio';
+      return 'baixo';
+    }
+
+    function renderCard(d) {
+      const dc = descontoClass(d.desconto_num);
+      const dcLabel = d.desconto_num > 0 ? `-${d.desconto_num.toFixed(1)}%` : 'S/D';
+      const safeD = JSON.stringify(d).replace(/'/g, "\\'");
+      return `<div class="card" onclick='abrirModal(${JSON.stringify(d).replace(/'/g, "&#39;")})'>
     <div class="card-top">
       <span class="card-tipo">${d.tipo}</span>
       <span class="card-desconto ${dc}">${dcLabel}</span>
@@ -721,10 +1423,10 @@ function renderCard(d) {
       <div class="card-cidade">${d.cidade}</div>
       <div class="card-bairro">${d.bairro}</div>
       <div class="card-end">${d.endereco}</div>
-      <div class="card-desc">${d.descricao.slice(0,120)}${d.descricao.length > 120 ? '…' : ''}</div>
+      <div class="card-desc">${d.descricao.slice(0, 120)}${d.descricao.length > 120 ? '…' : ''}</div>
       <div class="card-prices">
         <span class="card-preco">${fmt(d.preco_num)}</span>
-        ${d.avaliacao && d.avaliacao !== '0,00' ? `<span class="card-aval">R$ ${d.avaliacao}</span>` : ''}
+        ${d.avaliacao_num > 0 ? `<span class="card-aval">${fmt(d.avaliacao_num)}</span>` : ''}
       </div>
     </div>
     <div class="card-footer">
@@ -732,119 +1434,120 @@ function renderCard(d) {
       ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="card-link" onclick="event.stopPropagation()">Ver ↗</a>` : ''}
     </div>
   </div>`;
-}
+    }
 
-function renderPage() {
-  const grid  = document.getElementById('cardsGrid');
-  const total = dadosFiltrados.length;
-  document.getElementById('countNum').textContent = total;
-  document.getElementById('countLabel').textContent =
-    total === 1 ? 'imóvel encontrado' : 'imóveis encontrados';
+    function renderPage() {
+      const grid = document.getElementById('cardsGrid');
+      const total = dadosFiltrados.length;
+      document.getElementById('countNum').textContent = total;
+      document.getElementById('countLabel').textContent =
+        total === 1 ? 'imóvel encontrado' : 'imóveis encontrados';
 
-  const start = (paginaAtual - 1) * PER_PAGE;
-  const slice = dadosFiltrados.slice(start, start + PER_PAGE);
+      const start = (paginaAtual - 1) * PER_PAGE;
+      const slice = dadosFiltrados.slice(start, start + PER_PAGE);
 
-  if (total === 0) {
-    grid.innerHTML = `<div class="no-results">
+      if (total === 0) {
+        grid.innerHTML = `<div class="no-results">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <h3>Nenhum imóvel encontrado</h3>
       <p>Tente ajustar os filtros.</p>
     </div>`;
-  } else {
-    grid.innerHTML = slice.map(renderCard).join('');
-  }
-  renderPaginacao(total);
-}
+      } else {
+        grid.innerHTML = slice.map(renderCard).join('');
+      }
+      renderPaginacao(total);
+    }
 
-function renderPaginacao(total) {
-  const pag = document.getElementById('paginacao');
-  const totalPages = Math.ceil(total / PER_PAGE);
-  if (totalPages <= 1) { pag.innerHTML = ''; return; }
+    function renderPaginacao(total) {
+      const pag = document.getElementById('paginacao');
+      const totalPages = Math.ceil(total / PER_PAGE);
+      if (totalPages <= 1) { pag.innerHTML = ''; return; }
 
-  let html = `<button class="page-btn" ${paginaAtual===1?'disabled':''} onclick="irPara(${paginaAtual-1})">‹</button>`;
-  const range = [];
-  for (let i = 1; i <= totalPages; i++) {
-    if (i === 1 || i === totalPages || Math.abs(i - paginaAtual) <= 2) range.push(i);
-    else if (range[range.length-1] !== '…') range.push('…');
-  }
-  range.forEach(p => {
-    if (p === '…') html += `<span class="page-info">…</span>`;
-    else html += `<button class="page-btn ${p===paginaAtual?'active':''}" onclick="irPara(${p})">${p}</button>`;
-  });
-  html += `<button class="page-btn" ${paginaAtual===totalPages?'disabled':''} onclick="irPara(${paginaAtual+1})">›</button>`;
-  pag.innerHTML = html;
-}
+      let html = `<button class="page-btn" ${paginaAtual === 1 ? 'disabled' : ''} onclick="irPara(${paginaAtual - 1})">‹</button>`;
+      const range = [];
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - paginaAtual) <= 2) range.push(i);
+        else if (range[range.length - 1] !== '…') range.push('…');
+      }
+      range.forEach(p => {
+        if (p === '…') html += `<span class="page-info">…</span>`;
+        else html += `<button class="page-btn ${p === paginaAtual ? 'active' : ''}" onclick="irPara(${p})">${p}</button>`;
+      });
+      html += `<button class="page-btn" ${paginaAtual === totalPages ? 'disabled' : ''} onclick="irPara(${paginaAtual + 1})">›</button>`;
+      pag.innerHTML = html;
+    }
 
-function irPara(p) {
-  paginaAtual = p;
-  renderPage();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+    function irPara(p) {
+      paginaAtual = p;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-function setView(v) {
-  viewMode = v;
-  document.getElementById('cardsGrid').classList.toggle('list-mode', v === 'list');
-  document.getElementById('btnGrid').classList.toggle('active', v === 'grid');
-  document.getElementById('btnList').classList.toggle('active', v === 'list');
-}
+    function setView(v) {
+      viewMode = v;
+      document.getElementById('cardsGrid').classList.toggle('list-mode', v === 'list');
+      document.getElementById('btnGrid').classList.toggle('active', v === 'grid');
+      document.getElementById('btnList').classList.toggle('active', v === 'list');
+    }
 
-// ── MODAL ──────────────────────────────────────────────
-function abrirModal(d) {
-  const dc = descontoClass(d.desconto_num);
-  const dcLabel = d.desconto_num > 0 ? `-${d.desconto_num.toFixed(1)}%` : 'Sem desconto';
-  document.getElementById('mTipo').textContent = d.tipo;
-  document.getElementById('mDesconto').innerHTML = `<span class="card-desconto ${dc}" style="display:inline-block;margin-bottom:8px">${dcLabel}</span>`;
-  document.getElementById('mPreco').textContent = fmt(d.preco_num);
-  document.getElementById('mAval').textContent = d.avaliacao && d.avaliacao !== '0,00' ? `Avaliação: R$ ${d.avaliacao}` : '';
-  document.getElementById('mDesc').textContent = d.descricao;
-  document.getElementById('mCidade').textContent = d.cidade;
-  document.getElementById('mBairro').textContent = d.bairro;
-  document.getElementById('mEnd').textContent = d.endereco;
-  document.getElementById('mModal').textContent = d.modalidade;
-  document.getElementById('mNum').textContent = d.numero;
-  const link = document.getElementById('mLink');
-  link.href = d.link || '#';
-  link.style.display = d.link ? 'block' : 'none';
-  document.getElementById('modalOverlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function fecharModal() {
-  document.getElementById('modalOverlay').classList.remove('open');
-  document.body.style.overflow = '';
-}
-function closeModalClick(e) { if (e.target === document.getElementById('modalOverlay')) fecharModal(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+    // ── MODAL ──────────────────────────────────────────────
+    function abrirModal(d) {
+      const dc = descontoClass(d.desconto_num);
+      const dcLabel = d.desconto_num > 0 ? `-${d.desconto_num.toFixed(1)}%` : 'Sem desconto';
+      document.getElementById('mTipo').textContent = d.tipo;
+      document.getElementById('mDesconto').innerHTML = `<span class="card-desconto ${dc}" style="display:inline-block;margin-bottom:8px">${dcLabel}</span>`;
+      document.getElementById('mPreco').textContent = fmt(d.preco_num);
+      document.getElementById('mAval').textContent = d.avaliacao_num > 0 ? `Avaliação: ${fmt(d.avaliacao_num)}` : '';
+      document.getElementById('mDesc').textContent = d.descricao;
+      document.getElementById('mCidade').textContent = d.cidade;
+      document.getElementById('mBairro').textContent = d.bairro;
+      document.getElementById('mEnd').textContent = d.endereco;
+      document.getElementById('mModal').textContent = d.modalidade;
+      document.getElementById('mNum').textContent = d.numero;
+      const link = document.getElementById('mLink');
+      link.href = d.link || '#';
+      link.style.display = d.link ? 'block' : 'none';
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function fecharModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function closeModalClick(e) { if (e.target === document.getElementById('modalOverlay')) fecharModal(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
 
-// ── RESET APP ──────────────────────────────────────────
-function resetApp() {
-  DADOS = [];
-  dadosFiltrados = [];
-  tipoAtivo = '';
-  document.getElementById('appScreen').style.display = 'none';
-  document.getElementById('uploadScreen').style.display = 'flex';
-  document.getElementById('headerBadge').style.display = 'none';
-  document.getElementById('btnNovoArquivo').style.display = 'none';
-  document.getElementById('fileInput').value = '';
-}
+    // ── RESET APP ──────────────────────────────────────────
+    function resetApp() {
+      DADOS = [];
+      dadosFiltrados = [];
+      tipoAtivo = '';
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('uploadScreen').style.display = 'flex';
+      document.getElementById('headerBadge').style.display = 'none';
+      document.getElementById('btnNovoArquivo').style.display = 'none';
+      document.getElementById('fileInput').value = '';
+    }
 
-// ── PROGRESS ───────────────────────────────────────────
-function showProgress(msg, pct) {
-  document.getElementById('progressWrap').style.display = 'flex';
-  document.getElementById('progressSub').textContent = msg;
-  document.getElementById('progressFill').style.width = pct + '%';
-}
-function hideProgress() {
-  document.getElementById('progressWrap').style.display = 'none';
-}
+    // ── PROGRESS ───────────────────────────────────────────
+    function showProgress(msg, pct) {
+      document.getElementById('progressWrap').style.display = 'flex';
+      document.getElementById('progressSub').textContent = msg;
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
+    function hideProgress() {
+      document.getElementById('progressWrap').style.display = 'none';
+    }
 
-// ── TOAST ──────────────────────────────────────────────
-function showToast(msg, type = '') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast' + (type ? ' ' + type : '');
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3500);
-}
-</script>
+    // ── TOAST ──────────────────────────────────────────────
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast' + (type ? ' ' + type : '');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3500);
+    }
+  </script>
 </body>
+
 </html>
